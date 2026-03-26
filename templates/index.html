@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bud&#382;eta pl&#257;not&#257;js</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="container">
+        <section class="hero">
+            <p class="eyebrow">Person&#299;go finan&#353;u p&#257;rskats</p>
+            <h1>Bud&#382;eta pl&#257;not&#257;js</h1>
+            <p class="subtitle">Pievieno ien&#257;kumus un izdevumus, lai redz&#275;tu savu bilanci vienuviet.</p>
+        </section>
+
+        <section class="summary">
+            <article class="card card-balance">
+                <span>Bilance</span>
+                <strong>{{ bilance | currency }}</strong>
+            </article>
+            <article class="card card-income">
+                <span>Ien&#257;kumi</span>
+                <strong>{{ ienakumi | currency }}</strong>
+            </article>
+            <article class="card card-expense">
+                <span>Izdevumi</span>
+                <strong>{{ izdevumi | currency }}</strong>
+            </article>
+        </section>
+
+        <section class="panel">
+            <h2>Pievienot ierakstu</h2>
+            <form method="post" action="{{ url_for('pievienot') }}" class="entry-form">
+                <label>
+                    Tips
+                    <select name="tips" required>
+                        <option value="{{ income_type }}">Ien&#257;kums</option>
+                        <option value="{{ expense_type }}">Izdevums</option>
+                    </select>
+                </label>
+
+                <label>
+                    Summa
+                    <input type="number" step="0.01" min="0.01" name="summa" placeholder="0.00" required>
+                </label>
+
+                <label>
+                    Apraksts
+                    <input type="text" name="apraksts" maxlength="100" placeholder="Piem&#275;ram, alga vai p&#257;rtika" required>
+                </label>
+
+                <label>
+                    Datums
+                    <input type="date" name="datums" value="{{ today }}" required>
+                </label>
+
+                <button type="submit">Saglab&#257;t ierakstu</button>
+            </form>
+        </section>
+
+        <section class="panel">
+            <div class="section-heading">
+                <h2>Ieraksti</h2>
+                <span>{{ dati|length }} kop&#257;</span>
+            </div>
+
+            {% if dati %}
+                <div class="entries">
+                    {% for ier in dati %}
+                        <article class="entry {{ 'income' if ier.tips == income_type else 'expense' }}">
+                            <div>
+                                <h3>{{ ier.apraksts }}</h3>
+                                <p>{{ ier.datums }} &bull; {{ ier.tips }}</p>
+                            </div>
+                            <div class="entry-meta">
+                                <strong>{{ ier.summa | currency }}</strong>
+                                <form method="post" action="{{ url_for('dzest', ieraksta_indekss=loop.index0) }}">
+                                    <button type="submit" class="delete-button">Dz&#275;st</button>
+                                </form>
+                            </div>
+                        </article>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="empty-state">Pagaid&#257;m nav neviena ieraksta. Pievieno pirmo, lai s&#257;ktu pl&#257;not bud&#382;etu.</p>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>
